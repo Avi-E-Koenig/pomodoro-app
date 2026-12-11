@@ -48,7 +48,7 @@ Users should be able to:
 
 ### Links
 
-- Solution URL: _added after submitting_
+- Solution URL: [My Frontend Mentor solutions](https://www.frontendmentor.io/profile/Avi-E-Koenig?tab=solutions)
 - Code: [GitHub repository](https://github.com/Avi-E-Koenig/pomodoro-app)
 - Live Site URL: [pomodoro-app-chi-fawn.vercel.app](https://pomodoro-app-chi-fawn.vercel.app/)
 
@@ -121,11 +121,11 @@ It's a native `<dialog>` opened with `showModal()`, so focus is trapped, Esc clo
 
 Each change fixes a contrast failure I measured. Everything else follows the Figma file.
 
-| Design                                                  | Measured        | Change                                                              |
-| ------------------------------------------------------- | --------------- | ------------------------------------------------------------------- |
-| Inactive mode text: #d7e0ff at 40% on #161932, 14px bold | 3.19:1 (AA 4.5) | 55% opacity, 4.80:1                                                 |
-| Settings input labels: #1e213f at 40% on white, 12px    | 2.41:1          | 65% opacity, 4.95:1                                                 |
-| Apply: white text on the accent, 16px bold              | 2.78:1 on red   | dark #1e213f text, as on the active mode button: 5.61:1 (red) or more |
+| Design                                                   | Measured        | Change                                                                |
+| -------------------------------------------------------- | --------------- | --------------------------------------------------------------------- |
+| Inactive mode text: #d7e0ff at 40% on #161932, 14px bold | 3.19:1 (AA 4.5) | 55% opacity, 4.80:1                                                   |
+| Settings input labels: #1e213f at 40% on white, 12px     | 2.41:1          | 65% opacity, 4.95:1                                                   |
+| Apply: white text on the accent, 16px bold               | 2.78:1 on red   | dark #1e213f text, as on the active mode button: 5.61:1 (red) or more |
 
 ### What I learned
 
