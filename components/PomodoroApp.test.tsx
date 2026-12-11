@@ -32,14 +32,31 @@ describe('timer', () => {
     expect(status()).toBeEmptyDOMElement();
   });
 
-  it('switches mode and announces the new length', async () => {
-    const { user } = setup();
-    await user.click(modeButton('short break'));
-    expect(time()).toHaveTextContent('05:00');
-    expect(modeButton('short break')).toHaveAttribute('aria-pressed', 'true');
-    expect(modeButton('pomodoro')).toHaveAttribute('aria-pressed', 'false');
-    expect(status()).toHaveTextContent('short break, 5 minutes');
-  });
+  // Every mode, starting from a different one, so each label, length and
+  // transition is checked rather than only one of them
+  it.each([
+    { mode: 'short break', from: 'pomodoro', length: '05:00', minutes: 5, after1s: '04:59' },
+    { mode: 'long break', from: 'pomodoro', length: '15:00', minutes: 15, after1s: '14:59' },
+    { mode: 'pomodoro', from: 'long break', length: '25:00', minutes: 25, after1s: '24:59' },
+  ])(
+    'switches from $from to $mode, announces it and runs it',
+    async ({ mode, from, length, minutes, after1s }) => {
+      const { user } = setup();
+      if (from !== 'pomodoro') await user.click(modeButton(from));
+      await user.click(modeButton(mode));
+
+      expect(time()).toHaveTextContent(length);
+      for (const other of ['pomodoro', 'short break', 'long break']) {
+        expect(modeButton(other)).toHaveAttribute('aria-pressed', String(other === mode));
+      }
+      expect(status()).toHaveTextContent(`${mode}, ${minutes} minutes`);
+
+      await user.click(screen.getByRole('button', { name: 'start' }));
+      expect(status()).toHaveTextContent(`${mode} timer running`);
+      advance(1_000);
+      expect(time()).toHaveTextContent(after1s);
+    },
+  );
 
   it('counts down, pauses and resumes', async () => {
     const { user } = setup();
