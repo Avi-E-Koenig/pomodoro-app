@@ -92,7 +92,8 @@
   align-self: start;
   margin-block-start: var(--action-gap);
   padding-inline-start: var(--action-tracking); // balance the trailing letter-space
-  font-size: var(--action-size);
+  // rem floor: follows the user's font-size setting (12px at the default)
+  font-size: max(var(--action-size), 0.75rem);
   line-height: 1.25;
   letter-spacing: var(--action-tracking);
   text-transform: uppercase;
