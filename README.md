@@ -90,6 +90,8 @@ The timer is a pure reducer in `lib/timer.ts` (idle → running ⇄ paused → f
 
 A `useTimer` hook (`hooks/useTimer.ts`) wires the reducer to the clock: the tick interval, the `visibilitychange` catch-up, and resetting the timer when new lengths arrive. The component only renders the state and calls `toggle` / `selectMode`.
 
+The reset for new lengths happens during render (React's [adjusting state when a prop changes](https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes) pattern), not in an Apply handler. New lengths can come from Apply, from another tab (the `storage` event) or from the saved settings on first load; reacting to the value covers all three in one place, and no frame shows the old length. The cost is one extra render when the lengths change.
+
 The remaining time is also shown in the tab title while the timer runs.
 
 ### The circular progress bar
