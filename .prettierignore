@@ -1,0 +1,11 @@
+dist
+out
+.next
+node_modules
+package-lock.json
+figma
+README-template.md
+AGENTS.md
+README.md
+.vercel
+next-env.d.ts

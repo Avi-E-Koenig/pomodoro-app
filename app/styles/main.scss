@@ -1,0 +1,5 @@
+// CUBE CSS: global → compositions → utilities → blocks (exceptions live in
+// the blocks as data-attribute / aria-state selectors). The @use order is the
+// cascade order. Imported once from app/layout.tsx.
+@use 'global/reset';
+@use 'utilities/visually-hidden';
