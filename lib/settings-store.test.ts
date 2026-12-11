@@ -55,8 +55,30 @@ describe('settings store', () => {
   });
 
   it('returns the same object until the stored text changes', async () => {
-    vi.stubGlobal('localStorage', fakeStorage());
+    const storage = fakeStorage();
+    vi.stubGlobal('localStorage', storage);
     const store = await loadStore();
-    expect(store.getSnapshot()).toBe(store.getSnapshot());
+    const first = store.getSnapshot();
+    expect(store.getSnapshot()).toBe(first);
+
+    // Another tab writes new settings: a new object with the new values
+    storage.setItem(STORAGE_KEY, JSON.stringify(cyan));
+    const second = store.getSnapshot();
+    expect(second).not.toBe(first);
+    expect(second).toEqual(cyan);
+    expect(store.getSnapshot()).toBe(second);
+  });
+
+  it('notifies subscribers when settings are saved, until they unsubscribe', async () => {
+    vi.stubGlobal('localStorage', fakeStorage());
+    vi.stubGlobal('window', { addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    const store = await loadStore();
+    const listener = vi.fn();
+    const unsubscribe = store.subscribe(listener);
+    store.saveSettings(cyan);
+    expect(listener).toHaveBeenCalledTimes(1);
+    unsubscribe();
+    store.saveSettings(DEFAULT_SETTINGS);
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 });
