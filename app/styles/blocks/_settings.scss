@@ -3,9 +3,10 @@
 // Settings modal: a white card centred on a dark backdrop. Apply hangs half
 // outside the bottom edge, as in Figma.
 .settings {
-  --pad: var(--space-300);
+  --pad: 24px;
 
-  inline-size: min(calc(100% - 3rem), 20.4375rem); // 327px
+  // px inset, not rem: large text mustn't eat the width on phones
+  inline-size: min(calc(100% - 48px), 20.4375rem); // 327px
   max-block-size: calc(100% - 2rem);
   padding: 0;
   margin: auto;
@@ -35,6 +36,7 @@
 // outside it so the half that hangs below the card isn't clipped.
 .settings__card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); // content can't widen the card
   justify-items: center;
   inline-size: 100%;
   max-block-size: calc(100svh - 4rem);
@@ -51,6 +53,7 @@
 
 .settings__header {
   display: flex;
+  flex-wrap: wrap; // large text: the close button drops below the title
   justify-content: space-between;
   align-items: center;
   inline-size: 100%;
@@ -87,6 +90,7 @@
   justify-items: center;
   gap: var(--space-200);
   inline-size: calc(100% - 2 * var(--pad));
+  min-inline-size: 0;
   padding-block: var(--space-300);
   border: 0;
 
@@ -123,7 +127,9 @@
 // fieldset border box so it lays out like the other rows.
 .settings__heading {
   float: inline-start;
+  max-inline-size: 100%;
   padding: 0;
+  overflow-wrap: anywhere; // wide letter-spacing at large text sizes
   font-size: 0.6875rem; // 11px
   letter-spacing: 0.385em; // 4.23px
   text-align: center;
@@ -154,11 +160,13 @@
 
 .settings__options {
   display: flex;
+  flex-wrap: wrap; // large text: the circles wrap instead of overflowing
+  justify-content: center;
   gap: var(--space-200);
 }
 
 .settings__apply {
-  min-inline-size: 8.75rem; // 140px
+  min-inline-size: min(8.75rem, 100%); // 140px
   min-block-size: 3.3125rem; // 53px
   padding-inline: var(--space-300);
   margin-block: calc(-3.3125rem / 2) var(--space-100); // half of it over the card
@@ -179,6 +187,8 @@
 // One time setting: label beside the box on phones, above it from tablet up
 .time-field {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-100) 0;
   justify-content: space-between;
   align-items: center;
 
@@ -200,15 +210,15 @@
 .time-field__box {
   display: flex;
   align-items: center;
-  inline-size: 8.75rem; // 140px
-  block-size: 2.5rem;
+  inline-size: min(8.75rem, 100%); // 140px
+  min-block-size: 2.5rem;
   padding-inline: var(--space-200);
   background-color: var(--color-blue-50);
   border-radius: 10px;
 
   @include mq($bp-tablet) {
     inline-size: auto;
-    block-size: 3rem;
+    min-block-size: 3rem;
   }
 
   &:has(:focus-visible) {
