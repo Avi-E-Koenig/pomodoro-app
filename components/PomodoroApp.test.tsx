@@ -90,6 +90,44 @@ describe('timer', () => {
   });
 });
 
+describe('progress ring', () => {
+  // The ring is decorative (aria-hidden), so it is read from the SVG: the share
+  // of the circle that is used up is stroke-dashoffset / stroke-dasharray.
+  const usedUp = () => {
+    const circle = document.querySelector('.timer-dial__ring circle')!;
+    return (
+      Number(circle.getAttribute('stroke-dashoffset')) /
+      Number(circle.getAttribute('stroke-dasharray'))
+    );
+  };
+
+  it('is full at the start, half at halfway and empty at the end', async () => {
+    const { user } = setup();
+    await user.click(modeButton('short break'));
+    expect(usedUp()).toBeCloseTo(0);
+
+    await user.click(screen.getByRole('button', { name: 'start' }));
+    advance(150_000);
+    expect(time()).toHaveTextContent('02:30');
+    expect(usedUp()).toBeCloseTo(0.5, 2);
+
+    advance(150_000);
+    expect(time()).toHaveTextContent('00:00');
+    expect(usedUp()).toBeCloseTo(1);
+  });
+
+  it('holds its place while paused', async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole('button', { name: 'start' }));
+    advance(5 * 60_000);
+    await user.click(screen.getByRole('button', { name: 'pause' }));
+    const paused = usedUp();
+    expect(paused).toBeCloseTo(0.2, 2);
+    advance(60_000);
+    expect(usedUp()).toBe(paused);
+  });
+});
+
 describe('settings', () => {
   const openSettings = (user: ReturnType<typeof userEvent.setup>) =>
     user.click(screen.getByRole('button', { name: 'Settings' }));
