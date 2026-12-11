@@ -4,6 +4,31 @@
 import { DEFAULT_SETTINGS, STORAGE_KEY, parseSettings, type Settings } from './settings';
 
 const listeners = new Set<() => void>();
+
+// localStorage can throw (blocked storage, some privacy modes, a full quota).
+// Once it fails, settings live in memory for the rest of the visit.
+let memoryOnly = false;
+let memoryRaw: string | null = null;
+
+function readRaw(): string | null {
+  if (memoryOnly) return memoryRaw;
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    memoryOnly = true;
+    return memoryRaw;
+  }
+}
+
+function writeRaw(raw: string): void {
+  memoryRaw = raw;
+  if (memoryOnly) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, raw);
+  } catch {
+    memoryOnly = true;
+  }
+}
 let cachedRaw: string | null | undefined;
 let cached: Settings = DEFAULT_SETTINGS;
 
@@ -22,7 +47,7 @@ export function subscribe(listener: () => void): () => void {
 
 /** Same object until the stored text changes, as useSyncExternalStore requires. */
 export function getSnapshot(): Settings {
-  const raw = localStorage.getItem(STORAGE_KEY);
+  const raw = readRaw();
   if (raw !== cachedRaw) {
     cachedRaw = raw;
     cached = parseSettings(raw);
@@ -35,6 +60,6 @@ export function getServerSnapshot(): Settings {
 }
 
 export function saveSettings(settings: Settings): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  writeRaw(JSON.stringify(settings));
   listeners.forEach((l) => l());
 }
