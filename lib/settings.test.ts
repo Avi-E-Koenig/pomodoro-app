@@ -33,4 +33,17 @@ describe('clampMinutes', () => {
     expect(clampMinutes(12.6)).toBe(13);
     expect(clampMinutes(Number.NaN)).toBe(1);
   });
+
+  it('caps at 99 and treats negatives as the minimum', () => {
+    expect(clampMinutes(99)).toBe(99);
+    expect(clampMinutes(99.4)).toBe(99);
+    expect(clampMinutes(150)).toBe(99);
+    expect(clampMinutes(-5)).toBe(1);
+  });
+
+  it('falls back to the minimum for non-finite input', () => {
+    // An empty or garbled number field gives NaN or ±Infinity, never a real length
+    expect(clampMinutes(Number.POSITIVE_INFINITY)).toBe(1);
+    expect(clampMinutes(Number.NEGATIVE_INFINITY)).toBe(1);
+  });
 });
