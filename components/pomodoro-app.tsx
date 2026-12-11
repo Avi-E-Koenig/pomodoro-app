@@ -59,6 +59,16 @@ export function PomodoroApp() {
         : `${time} · ${MODE_LABELS[timer.mode]}`;
   }, [time, timer.status, timer.mode]);
 
+  // Announced once per change (start, pause, finish): the ticking time itself
+  // is a role="timer", which screen readers don't read out every second.
+  const label = MODE_LABELS[timer.mode];
+  const announcement = {
+    idle: '',
+    running: `${label} timer running`,
+    paused: `${label} timer paused at ${time}`,
+    finished: `${label} time is up`,
+  }[timer.status];
+
   function toggle() {
     const now = Date.now();
     dispatch(running ? { type: 'pause', now } : { type: 'start', now });
@@ -83,6 +93,9 @@ export function PomodoroApp() {
       <h1 className="pomodoro__title">pomodoro</h1>
       <ModeTabs mode={timer.mode} onSelect={selectMode} />
       <TimerDial timer={timer} onToggle={toggle} />
+      <p className="visually-hidden" role="status">
+        {announcement}
+      </p>
       <button
         type="button"
         className="pomodoro__settings"
