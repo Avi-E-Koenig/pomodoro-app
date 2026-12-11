@@ -6,11 +6,14 @@
   --time-size: 26.67cqi; // 80px at 300px
   --action-size: 4.67cqi; // 14px
   --action-tracking: 0.93em; // 13px
+  --action-gap: 0;
 
   position: relative;
   isolation: isolate; // the inner disc below sits under the static label
   display: grid;
-  place-content: center;
+
+  // The time sits dead centre; the action label hangs below it (Figma)
+  grid-template-rows: 1fr auto 1fr;
   justify-items: center;
   inline-size: min(100%, 18.75rem);
   aspect-ratio: 1;
@@ -25,6 +28,7 @@
   @include mq($bp-tablet) {
     --time-size: 24.39cqi; // 100px at 410px
     --action-size: 3.9cqi; // 16px
+    --action-gap: 1.95cqi; // 8px
 
     inline-size: 25.625rem;
   }
@@ -57,6 +61,7 @@
 
 .timer-dial__time {
   position: relative;
+  grid-row: 2;
   font-size: var(--time-size);
   font-variant-numeric: tabular-nums; // digits don't shift as they change
   line-height: 1.25;
@@ -71,12 +76,21 @@
     font-weight: 400;
     line-height: 1.2;
     letter-spacing: -0.1em;
+
+    // Figma says 150%, but its text box isn't centred on the digits:
+    // 1.35 puts the label where the design shows it
+    @include mq($bp-tablet) {
+      line-height: 1.35;
+    }
   }
 }
 
 .timer-dial__action {
   // Stretched over the whole dial: the full circle is the click target
   position: static;
+  grid-row: 3;
+  align-self: start;
+  margin-block-start: var(--action-gap);
   padding-inline-start: var(--action-tracking); // balance the trailing letter-space
   font-size: var(--action-size);
   line-height: 1.25;
