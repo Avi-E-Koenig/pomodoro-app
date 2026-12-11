@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { Settings } from '@/lib/settings';
+import type { Mode, Settings } from '@/lib/settings';
 import { getServerSnapshot, getSnapshot, saveSettings, subscribe } from '@/lib/settings-store';
 import { applyTheme } from '@/lib/theme';
 import { formatTime, secondsLeft } from '@/lib/timer';
@@ -18,6 +18,9 @@ export function PomodoroApp() {
   // Bumped on every open so the dialog starts from the applied settings
   const [dialogKey, setDialogKey] = useState(0);
   const { timer, toggle, selectMode } = useTimer(settings.minutes);
+  // Idle says nothing on page load, but after a mode change it names the new
+  // mode and its length, so screen reader users know what Start will run.
+  const [modeChosen, setModeChosen] = useState(false);
 
   useEffect(() => applyTheme(settings), [settings]);
 
@@ -30,15 +33,20 @@ export function PomodoroApp() {
         : `${time} · ${MODE_LABELS[timer.mode]}`;
   }, [time, timer.status, timer.mode]);
 
-  // Announced once per change (start, pause, finish): the ticking time itself
+  // Announced once per change (mode, start, pause, finish): the ticking time itself
   // is a role="timer", which screen readers don't read out every second.
   const label = MODE_LABELS[timer.mode];
   const announcement = {
-    idle: '',
+    idle: modeChosen ? `${label}, ${minutesText(settings.minutes[timer.mode])}` : '',
     running: `${label} timer running`,
     paused: `${label} timer paused at ${time}`,
     finished: `${label} time is up`,
   }[timer.status];
+
+  function chooseMode(mode: Mode) {
+    selectMode(mode);
+    setModeChosen(true);
+  }
 
   function openSettings() {
     setDialogKey((k) => k + 1);
@@ -53,7 +61,7 @@ export function PomodoroApp() {
   return (
     <main className="pomodoro">
       <h1 className="pomodoro__title">pomodoro</h1>
-      <ModeTabs mode={timer.mode} onSelect={selectMode} />
+      <ModeTabs mode={timer.mode} onSelect={chooseMode} />
       <TimerDial timer={timer} onToggle={toggle} />
       <p className="visually-hidden" role="status">
         {announcement}
@@ -76,4 +84,8 @@ export function PomodoroApp() {
       />
     </main>
   );
+}
+
+function minutesText(minutes: number): string {
+  return minutes === 1 ? '1 minute' : `${minutes} minutes`;
 }
