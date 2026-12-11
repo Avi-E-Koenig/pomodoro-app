@@ -98,9 +98,15 @@ describe('settings', () => {
     const { user } = setup();
     await openSettings(user);
     const dialog = screen.getByRole('dialog', { name: 'Settings' });
-    const pomodoro = within(dialog).getByLabelText('pomodoro');
-    await user.clear(pomodoro);
-    await user.type(pomodoro, '30');
+    for (const [label, minutes] of [
+      ['pomodoro', '30'],
+      ['short break', '7'],
+      ['long break', '20'],
+    ]) {
+      const field = within(dialog).getByLabelText(label);
+      await user.clear(field);
+      await user.type(field, minutes);
+    }
     await user.click(within(dialog).getByRole('radio', { name: 'Space Mono' }));
     await user.click(within(dialog).getByRole('radio', { name: 'Cyan' }));
     await user.click(within(dialog).getByRole('button', { name: 'Apply' }));
@@ -110,10 +116,18 @@ describe('settings', () => {
     expect(document.documentElement).toHaveAttribute('data-font', 'mono');
     expect(document.documentElement).toHaveAttribute('data-color', 'cyan');
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toMatchObject({
-      minutes: { pomodoro: 30 },
+      minutes: { pomodoro: 30, 'short-break': 7, 'long-break': 20 },
       font: 'mono',
       color: 'cyan',
     });
+
+    // Each mode now starts from its own saved length
+    await user.click(modeButton('short break'));
+    expect(time()).toHaveTextContent('07:00');
+    await user.click(modeButton('long break'));
+    expect(time()).toHaveTextContent('20:00');
+    await user.click(modeButton('pomodoro'));
+    expect(time()).toHaveTextContent('30:00');
   });
 
   it('discards changes when closed without Apply', async () => {
