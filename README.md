@@ -61,7 +61,7 @@ Users should be able to:
 - [Sass](https://sass-lang.com/) (SCSS) organised with [CUBE CSS](https://cube.fyi/), linted with Stylelint (`stylelint-config-standard-scss`) and formatted with Prettier
 - An SVG progress ring, container query units, `color-mix()`, `:has()`, a native `<dialog>`
 - Kumbh Sans, Roboto Slab and Space Mono self-hosted by `next/font`
-- [Vitest](https://vitest.dev/) for the timer and settings logic; Playwright for behaviour tests in Chromium, Firefox and WebKit
+- [Vitest](https://vitest.dev/) for the timer and settings logic, with [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) for the user flows; Playwright for behaviour tests in Chromium, Firefox and WebKit
 
 ### Running it locally
 
@@ -87,6 +87,8 @@ The theme lives in two custom properties, `--color-accent` and `--font-app`. `<h
 
 The timer is a pure reducer in `lib/timer.ts` (idle → running ⇄ paused → finished). It never counts ticks: starting stores the moment the timer will reach zero, and each tick reads `Date.now()` against it. Browsers slow intervals down in background tabs, so a tick-counting timer falls behind; this one is exact whenever you come back, and it catches up on `visibilitychange`. The reducer takes `now` as an argument, so the tests can jump ten minutes without waiting.
 
+A `useTimer` hook (`hooks/useTimer.ts`) wires the reducer to the clock: the tick interval, the `visibilitychange` catch-up, and resetting the timer when new lengths arrive. The component only renders the state and calls `toggle` / `selectMode`.
+
 The remaining time is also shown in the tab title while the timer runs.
 
 ### The circular progress bar
@@ -109,11 +111,12 @@ It's a native `<dialog>` opened with `showModal()`, so focus is trapped, Esc clo
 
 - Lengths are `<input type="number">` fields (1–99 minutes, clamped on blur). The design's up/down arrows are mouse shortcuts; keyboard users already have ↑/↓ in the field, so the arrows are out of the tab order.
 - Font and colour are radio groups in `<fieldset>`s, drawn as the design's circles. The radios are visually hidden inside their labels, and `:has(:checked)` and `:has(:focus-visible)` style the circle.
+- Settings are saved in `localStorage`. If storage is blocked or full, reading and writing it throws; the store catches that and keeps the settings in memory for the visit instead of crashing.
 
 ### Accessibility decisions
 
 - **The mode buttons are toggle buttons (`aria-pressed`), not tabs or radios.** Picking a mode resets the timer, so it's an action. With radios, arrowing through the options would reset the timer at each step.
-- **The time is a `role="timer"`, and a separate `role="status"` region speaks the changes:** "pomodoro timer running", "pomodoro timer paused at 23:59", "pomodoro time is up". Screen readers aren't asked to read the time every second.
+- **The time is a `role="timer"`, and a separate `role="status"` region speaks the changes:** "short break, 5 minutes" after a mode change, "pomodoro timer running", "pomodoro timer paused at 23:59", "pomodoro time is up". Screen readers aren't asked to read the time every second, and nothing is announced on page load.
 - **The whole dial is the start/pause button's click target** (a stretched `::after`), while its accessible name stays "start" or "pause".
 - **Large text:** with a 32px default font, the mode buttons wrap instead of spilling out of the bar, the START label follows the font size, and the settings card wraps its rows and scrolls on short screens.
 
@@ -141,6 +144,7 @@ Each change fixes a contrast failure I measured. Everything else follows the Fig
 
 ### Checks
 
+- Vitest: unit tests for the timer reducer, settings parsing and the storage fallback, plus React Testing Library tests that use the app like a user: switching modes, start/pause/resume, finishing and restarting, applying and discarding settings, clamping lengths and loading saved settings.
 - axe-core (WCAG 2.2 A/AA and best practices): no violations on the timer at 375px and 1440px, running and idle, or in the open settings dialog.
 - Lighthouse on the live site: 100 in all four categories on mobile and desktop. CLS is 0.
 - html-validate on the exported HTML: nothing from our markup. What's left is React's own serialisation (`charSet`, `async=""`, `checked=""`, a `_R_` id).
