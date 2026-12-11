@@ -1,18 +1,15 @@
 'use client';
 
-import { useEffect, useReducer, useState, useSyncExternalStore } from 'react';
-import { MODES, type Mode, type Settings } from '@/lib/settings';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import type { Settings } from '@/lib/settings';
 import { getServerSnapshot, getSnapshot, saveSettings, subscribe } from '@/lib/settings-store';
 import { applyTheme } from '@/lib/theme';
-import { formatTime, initialTimer, secondsLeft, timerReducer } from '@/lib/timer';
+import { formatTime, secondsLeft } from '@/lib/timer';
+import { useTimer } from '@/hooks/useTimer';
 import { MODE_LABELS, ModeTabs } from './mode-tabs';
 import { SettingsIcon } from './icons';
 import { SettingsDialog } from './settings-dialog';
 import { TimerDial } from './timer-dial';
-
-// A few ticks per second keeps the seconds display on time; the reducer
-// reads Date.now(), so a slow or throttled tick never makes the timer drift.
-const TICK_MS = 250;
 
 export function PomodoroApp() {
   // Prerendered with the defaults; the saved settings take over after hydration
@@ -20,35 +17,9 @@ export function PomodoroApp() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Bumped on every open so the dialog starts from the applied settings
   const [dialogKey, setDialogKey] = useState(0);
-  const [timer, dispatch] = useReducer(timerReducer, undefined, () =>
-    initialTimer('pomodoro', settings.minutes),
-  );
-
-  // New timer lengths (loaded, applied, or changed in another tab) reset the
-  // timer; a colour or font change keeps it running. Adjusted during render,
-  // not in an effect, so no frame shows the old length.
-  const [lengths, setLengths] = useState(settings.minutes);
-  if (lengths !== settings.minutes) {
-    setLengths(settings.minutes);
-    if (MODES.some((m) => lengths[m] !== settings.minutes[m])) {
-      dispatch({ type: 'apply-settings', minutes: settings.minutes });
-    }
-  }
+  const { timer, toggle, selectMode } = useTimer(settings.minutes);
 
   useEffect(() => applyTheme(settings), [settings]);
-
-  const running = timer.status === 'running';
-  useEffect(() => {
-    if (!running) return;
-    const tick = () => dispatch({ type: 'tick', now: Date.now() });
-    const id = setInterval(tick, TICK_MS);
-    // Catch up at once when the tab comes back to the foreground
-    document.addEventListener('visibilitychange', tick);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener('visibilitychange', tick);
-    };
-  }, [running]);
 
   // Remaining time in the tab title, so it can be seen from other tabs
   const time = formatTime(secondsLeft(timer));
@@ -68,15 +39,6 @@ export function PomodoroApp() {
     paused: `${label} timer paused at ${time}`,
     finished: `${label} time is up`,
   }[timer.status];
-
-  function toggle() {
-    const now = Date.now();
-    dispatch(running ? { type: 'pause', now } : { type: 'start', now });
-  }
-
-  function selectMode(mode: Mode) {
-    dispatch({ type: 'select-mode', mode, minutes: settings.minutes });
-  }
 
   function openSettings() {
     setDialogKey((k) => k + 1);
