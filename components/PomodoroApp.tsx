@@ -6,10 +6,10 @@ import { getServerSnapshot, getSnapshot, saveSettings, subscribe } from '@/lib/s
 import { applyTheme } from '@/lib/theme';
 import { formatTime, secondsLeft } from '@/lib/timer';
 import { useTimer } from '@/hooks/useTimer';
-import { MODE_LABELS, ModeTabs } from './mode-tabs';
-import { SettingsIcon } from './icons';
-import { SettingsDialog } from './settings-dialog';
-import { TimerDial } from './timer-dial';
+import { MODE_LABELS, ModeTabs } from './ModeTabs';
+import { SettingsIcon } from './Icons';
+import { SettingsDialog } from './SettingsDialog';
+import { TimerDial } from './TimerDial';
 
 export function PomodoroApp() {
   // Prerendered with the defaults; the saved settings take over after hydration

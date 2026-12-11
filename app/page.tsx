@@ -1,4 +1,4 @@
-import { PomodoroApp } from '@/components/pomodoro-app';
+import { PomodoroApp } from '@/components/PomodoroApp';
 
 export default function Home() {
   return <PomodoroApp />;

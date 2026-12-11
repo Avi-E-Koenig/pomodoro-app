@@ -13,8 +13,8 @@ import {
   type Mode,
   type Settings,
 } from '@/lib/settings';
-import { ArrowIcon, CheckIcon, CloseIcon } from './icons';
-import { MODE_LABELS } from './mode-tabs';
+import { ArrowIcon, CheckIcon, CloseIcon } from './Icons';
+import { MODE_LABELS } from './ModeTabs';
 
 const FONT_NAMES: Record<Font, string> = {
   sans: 'Kumbh Sans',
