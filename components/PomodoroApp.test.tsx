@@ -5,8 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS, STORAGE_KEY } from '@/lib/settings';
 import { PomodoroApp } from './PomodoroApp';
 
-// Fake timers drive both setInterval and Date.now(), which the timer reads
-beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
+// Fake timers drive both setInterval and Date.now(), which the timer reads.
+// Every test starts with empty storage, so none inherits saved settings.
+beforeEach(() => {
+  localStorage.clear();
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+});
 afterEach(() => vi.useRealTimers());
 
 function setup() {
