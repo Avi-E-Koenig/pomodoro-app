@@ -1,0 +1,62 @@
+// Design tokens from the Figma variables.
+// Sass variables: build-time constants (breakpoints). Custom properties: values
+// used at runtime, including the theme the user picks in Settings.
+
+$bp-tablet: 48em; // 768px
+$bp-desktop: 64em; // 1024px: wider than the tablet frame, tighter vertical gaps
+
+@mixin mq($min) {
+  @media (width >= $min) {
+    @content;
+  }
+}
+
+:root {
+  --color-blue-950: #14172e;
+  --color-blue-900: #161932;
+  --color-blue-850: #1e213f;
+  --color-blue-100: #d7e0ff;
+  --color-blue-50: #eff1fa;
+  --color-white: #fff;
+  --color-grey-200: #e3e1e1;
+  --color-red-400: #f87070;
+  --color-cyan-300: #70f3f8;
+  --color-purple-400: #d881f8;
+
+  // Font families come from next/font (self-hosted at build time)
+  --font-sans: var(--font-kumbh-sans), system-ui, sans-serif;
+  --font-serif: var(--font-roboto-slab), georgia, serif;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+
+  --space-100: 0.5rem;
+  --space-200: 1rem;
+  --space-300: 1.5rem;
+  --space-400: 2rem;
+  --space-500: 2.5rem;
+  --space-600: 3rem;
+  --space-700: 3.5rem;
+  --space-800: 4rem;
+  --space-1000: 5rem;
+
+  // Theme defaults (red, sans): <html data-color data-font> switches them
+  --color-accent: var(--color-red-400);
+  --font-app: var(--font-sans);
+}
+
+// Accent colour picked in Settings
+[data-color='cyan'] {
+  --color-accent: var(--color-cyan-300);
+}
+
+[data-color='purple'] {
+  --color-accent: var(--color-purple-400);
+}
+
+// Font picked in Settings. Each font has its own timer type in Figma.
+[data-font='serif'] {
+  --font-app: var(--font-serif);
+}
+
+[data-font='mono'] {
+  --font-app: var(--font-mono);
+}
