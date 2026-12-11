@@ -22,6 +22,7 @@ This is a solution to the [Pomodoro app challenge on Frontend Mentor](https://ww
   - [What tripped me up](#what-tripped-me-up)
   - [Checks](#checks)
   - [Continued development](#continued-development)
+  - [Useful resources](#useful-resources)
   - [AI Collaboration](#ai-collaboration)
 - [Author](#author)
 
@@ -155,6 +156,18 @@ Each change fixes a contrast failure I measured. Everything else follows the Fig
 ### Continued development
 
 - An optional sound and notification when a timer finishes, and moving on to the next mode automatically. Both are new behaviour beyond the design, so I left them out.
+
+### Useful resources
+
+- [useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore) (React docs): how the saved settings are read, with a server snapshot for the prerendered page.
+- [Adjusting some state when a prop changes](https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes) (React docs): the pattern `useTimer` uses to reset the timer for new lengths without an effect.
+- [Page Visibility API](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API) (MDN): the `visibilitychange` catch-up when a background tab comes back.
+- [`<dialog>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog) (MDN): what `showModal()` gives for free (focus trap, Esc, inert page).
+- [ARIA timer role](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/timer_role) (MDN): why the time isn't read out every second.
+- [stroke-dashoffset](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/stroke-dashoffset) (MDN): the progress ring.
+- [Container queries and their units](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries) (MDN): sizing the dial's text in `cqi`.
+- [CUBE CSS](https://cube.fyi/): how the Sass is organised.
+- [Testing Library guiding principles](https://testing-library.com/docs/guiding-principles/): why the component tests query by role and label, like a user.
 
 ### AI Collaboration
 
