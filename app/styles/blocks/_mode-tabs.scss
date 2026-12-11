@@ -1,0 +1,53 @@
+@use '../global/tokens' as *;
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  inline-size: min(100%, 20.625rem); // 330px
+  padding: 0.5rem;
+  margin-block-end: var(--gap-dial);
+  background-color: var(--color-blue-900);
+  border-radius: 100vmax;
+
+  @include mq($bp-tablet) {
+    inline-size: 23.75rem; // 380px
+  }
+}
+
+.mode-tabs__button {
+  min-block-size: 3rem;
+  padding-inline: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+
+  // Figma: blue-100 at 40% (3.2:1). Raised to 55% for WCAG AA 4.5:1.
+  color: color-mix(in srgb, var(--color-blue-100) 55%, transparent);
+  border-radius: 100vmax;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+
+  @include mq($bp-tablet) {
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+
+  &:hover {
+    color: var(--color-blue-100);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--color-blue-850);
+    background-color: var(--color-accent);
+  }
+
+  [data-font='mono'] & {
+    font-size: 0.75rem;
+    line-height: 1.5;
+
+    @include mq($bp-tablet) {
+      font-size: 0.8125rem;
+      line-height: 1.45;
+    }
+  }
+}

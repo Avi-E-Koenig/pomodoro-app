@@ -1,0 +1,41 @@
+@use '../global/tokens' as *;
+
+// Page column: title, mode tabs, dial, settings button. Gaps per Figma frame.
+.pomodoro {
+  --gap-title: var(--space-500);
+  --gap-dial: var(--space-600);
+  --gap-settings: var(--space-1000);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-400) var(--space-300) var(--space-600);
+
+  @include mq($bp-tablet) {
+    --gap-title: var(--space-600);
+    --gap-dial: 6.75rem; // 108px
+    --gap-settings: 9rem; // 144px
+
+    padding-block-start: var(--space-1000);
+  }
+
+  // Desktop frames are 800px tall: tighter vertical rhythm
+  @include mq($bp-desktop) {
+    --gap-title: var(--space-700);
+    --gap-dial: 2.25rem; // 36px
+    --gap-settings: var(--space-800);
+
+    padding-block-start: var(--space-600);
+  }
+}
+
+.pomodoro__title {
+  margin-block-end: var(--gap-title);
+  font-family: var(--font-sans); // the logo keeps its font whatever the theme
+  font-size: 1.5rem;
+  line-height: normal;
+
+  @include mq($bp-tablet) {
+    font-size: 2rem;
+  }
+}
