@@ -5,6 +5,8 @@
   // basis wider than the bar, so they wrap instead of spilling out.
   --button-basis: 6.25rem;
 
+  position: relative;
+  z-index: 1; // above the dial's glow, as in Figma
   display: flex;
   flex-wrap: wrap;
   inline-size: min(100%, 20.625rem); // 330px

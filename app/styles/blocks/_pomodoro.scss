@@ -42,6 +42,8 @@
 
 // Gear button: the icon is #d7e0ff at 50% at rest, full on hover (Figma Active frame)
 .pomodoro__settings {
+  position: relative;
+  z-index: 1; // above the dial's shadow
   display: grid;
   place-items: center;
   min-inline-size: 2.75rem; // 44px target around the 28px icon
