@@ -1,0 +1,318 @@
+@use '../global/tokens' as *;
+
+// Settings modal: a white card centred on a dark backdrop. Apply hangs half
+// outside the bottom edge, as in Figma.
+.settings {
+  --pad: var(--space-300);
+
+  inline-size: min(calc(100% - 3rem), 20.4375rem); // 327px
+  max-block-size: calc(100% - 2rem);
+  padding: 0;
+  margin: auto;
+  overflow: visible; // Apply sits half outside the card
+  font-family: var(--font-sans); // the panel keeps the sans font whatever the theme
+  color: var(--color-blue-900);
+  background: none;
+  border: 0;
+
+  @include mq($bp-tablet) {
+    --pad: 2.5rem;
+
+    inline-size: 33.75rem; // 540px
+  }
+
+  &::backdrop {
+    background-color: var(--color-blue-950); // opaque in Figma: the timer is hidden
+  }
+}
+
+.settings__form {
+  display: grid;
+  justify-items: center;
+}
+
+// The white card scrolls on short screens (landscape phones); Apply stays
+// outside it so the half that hangs below the card isn't clipped.
+.settings__card {
+  display: grid;
+  justify-items: center;
+  inline-size: 100%;
+  max-block-size: calc(100svh - 4rem);
+  padding-block: var(--space-300) calc(3.3125rem / 2 + var(--space-100));
+  overflow-y: auto;
+  background-color: var(--color-white);
+  border-radius: 15px;
+
+  @include mq($bp-tablet) {
+    padding-block: 2.0625rem calc(3.3125rem / 2); // 33px top, as in Figma
+    border-radius: 25px;
+  }
+}
+
+.settings__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  inline-size: 100%;
+  padding-inline: var(--pad);
+  padding-block-end: var(--space-200);
+  border-block-end: 1px solid var(--color-grey-200);
+
+  @include mq($bp-tablet) {
+    padding-block-end: var(--space-400);
+  }
+}
+
+.settings__title {
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.settings__close {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  margin-inline-end: -0.9rem; // keep the icon on the card's padding edge
+  color: color-mix(in srgb, var(--color-blue-850) 50%, transparent);
+  border-radius: 50%;
+
+  &:hover {
+    color: var(--color-blue-850);
+  }
+}
+
+.settings__section {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-200);
+  inline-size: calc(100% - 2 * var(--pad));
+  padding-block: var(--space-300);
+  border: 0;
+
+  &:first-of-type {
+    padding-block-start: var(--space-200);
+  }
+
+  & + & {
+    border-block-start: 1px solid var(--color-grey-200);
+  }
+
+  @include mq($bp-tablet) {
+    grid-template-columns: 1fr auto;
+    place-items: center start;
+
+    &:first-of-type {
+      padding-block-start: var(--space-400);
+    }
+
+    & + & {
+      border-block-start-color: color-mix(in srgb, var(--color-blue-900) 10%, transparent);
+    }
+  }
+}
+
+.settings__section--time {
+  @include mq($bp-tablet) {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+  }
+}
+
+// <legend> can't be a grid item in every browser: float takes it out of the
+// fieldset border box so it lays out like the other rows.
+.settings__heading {
+  float: inline-start;
+  padding: 0;
+  font-size: 0.6875rem; // 11px
+  letter-spacing: 0.385em; // 4.23px
+  text-align: center;
+  text-transform: uppercase;
+
+  @include mq($bp-tablet) {
+    font-size: 0.8125rem; // 13px
+    line-height: 1.25;
+    letter-spacing: 0.385em; // 5px
+    text-align: start;
+  }
+}
+
+.settings__unit {
+  text-transform: uppercase;
+}
+
+.settings__times {
+  display: grid;
+  gap: var(--space-100);
+  inline-size: 100%;
+
+  @include mq($bp-tablet) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-300);
+  }
+}
+
+.settings__options {
+  display: flex;
+  gap: var(--space-200);
+}
+
+.settings__apply {
+  min-inline-size: 8.75rem; // 140px
+  min-block-size: 3.3125rem; // 53px
+  padding-inline: var(--space-300);
+  margin-block: calc(-3.3125rem / 2) var(--space-100); // half of it over the card
+  font-size: 1rem;
+  line-height: 1.25;
+
+  // Figma: white text, 2.8:1 on red. Dark text passes WCAG AA on all three accents.
+  color: var(--color-blue-850);
+  background-color: var(--color-accent);
+  border-radius: 100vmax;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--color-accent), var(--color-white) 20%);
+  }
+}
+
+// One time setting: label beside the box on phones, above it from tablet up
+.time-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  @include mq($bp-tablet) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-100);
+  }
+}
+
+.time-field__label {
+  font-size: 0.75rem;
+  line-height: 1.25;
+
+  // Figma: blue-850 at 40% (2.4:1). Raised to 65% for WCAG AA 4.5:1.
+  color: color-mix(in srgb, var(--color-blue-850) 65%, transparent);
+}
+
+.time-field__box {
+  display: flex;
+  align-items: center;
+  inline-size: 8.75rem; // 140px
+  block-size: 2.5rem;
+  padding-inline: var(--space-200);
+  background-color: var(--color-blue-50);
+  border-radius: 10px;
+
+  @include mq($bp-tablet) {
+    inline-size: auto;
+    block-size: 3rem;
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--color-blue-850);
+    outline-offset: 2px;
+  }
+}
+
+.time-field__input {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: 0.875rem;
+  letter-spacing: 0.36em; // 5px at 14px
+  background: none;
+  border: 0;
+  outline: 0; // the box shows focus instead
+  appearance: textfield; // hide the native spinners: the arrows replace them
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+  }
+}
+
+.time-field__arrows {
+  display: grid;
+  gap: 0.25rem;
+
+  button {
+    display: grid;
+    place-items: center;
+    padding-inline: 0.25rem;
+    color: color-mix(in srgb, var(--color-blue-850) 25%, transparent);
+
+    &:hover {
+      color: var(--color-blue-850);
+    }
+  }
+}
+
+// A 40px round radio choice (font or colour). The radio is visually hidden
+// inside the label; the circle shows its state.
+.option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  cursor: pointer;
+  border-radius: 50%;
+
+  // Hover ring: 1px #eff1fa, 4px out (Figma Settings - Active)
+  &:hover {
+    outline: 1px solid var(--color-blue-50);
+    outline-offset: 4px;
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--color-blue-850);
+    outline-offset: 3px;
+  }
+}
+
+.option--font {
+  font-size: 1rem;
+  line-height: 1.25;
+  color: color-mix(in srgb, var(--color-blue-850) 73%, transparent);
+  background-color: var(--color-blue-50);
+
+  &[data-font-option='serif'] {
+    font-family: var(--font-serif);
+    font-weight: 400;
+  }
+
+  &[data-font-option='mono'] {
+    font-family: var(--font-mono);
+  }
+
+  &:has(:checked) {
+    color: var(--color-white);
+    background-color: var(--color-blue-900);
+  }
+}
+
+.option--color {
+  color: var(--color-blue-900);
+
+  &[data-color-option='red'] {
+    background-color: var(--color-red-400);
+  }
+
+  &[data-color-option='cyan'] {
+    background-color: var(--color-cyan-300);
+  }
+
+  &[data-color-option='purple'] {
+    background-color: var(--color-purple-400);
+  }
+
+  svg {
+    visibility: hidden;
+  }
+
+  &:has(:checked) svg {
+    visibility: visible;
+  }
+}

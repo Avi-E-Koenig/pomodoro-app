@@ -39,3 +39,19 @@
     font-size: 2rem;
   }
 }
+
+// Gear button: the icon is #d7e0ff at 50% at rest, full on hover (Figma Active frame)
+.pomodoro__settings {
+  display: grid;
+  place-items: center;
+  min-inline-size: 2.75rem; // 44px target around the 28px icon
+  min-block-size: 2.75rem;
+  margin-block-start: -0.5rem; // the 44px target overhangs the 28px icon
+  color: color-mix(in srgb, var(--color-blue-100) 50%, transparent);
+  border-radius: 50%;
+  transition: color 0.2s;
+
+  &:hover {
+    color: var(--color-blue-100);
+  }
+}
